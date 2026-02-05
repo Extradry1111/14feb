@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для моей любимой Юлечки</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&family=Pacifico&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Comfortaa', cursive, sans-serif;
+            background: linear-gradient(135deg, #ffe5ec 0%, #ffc2d1 100%);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #590d22;
+            position: relative;
+            perspective: 1000px;
+        }
+
+        /* Container for absolute centering and responsive constraint */
+        .container {
+            width: 100%;
+            height: 100%;
+            max-width: 1200px;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- INTRO SCENE --- */
+        .scene-intro {
+            text-align: center;
+            position: absolute;
+            width: 100%;
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .cat-container {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            position: relative;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .cat-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1));
+        }
+
+        .cat-eye {
+            animation: blink 4s infinite;
+            transform-origin: center;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #c9184a;
+            text-shadow: 2px 2px 0px rgba(255, 255, 255, 0.5);
+            padding: 0 20px;
+        }
+
+        .btn-yes {
+            background: #c9184a;
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 1.5rem;
+            border-radius: 50px;
+            font-family: 'Pacifico', cursive;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(201, 24, 74, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            animation: pulse-btn 2s infinite;
+        }
+
+        .btn-yes:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(201, 24, 74, 0.6);
+            background: #a4133c;
+        }
+
+        .btn-yes:active {
+            transform: scale(0.95);
+        }
+
+        /* --- MAIN GALLERY SCENE --- */
+        .scene-gallery {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            opacity: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .scene-gallery.active {
+            display: block;
+            opacity: 1;
+            pointer-events: all;
+            transition: opacity 1.5s ease-in-out;
+        }
+
+        .love-title {
+            font-family: 'Pacifico', cursive;
+            font-size: 3rem;
+            color: #c9184a;
+            text-align: center;
+            position: absolute;
+            top: 5%;
+            left: 50%;
+            transform: translateX(-50%);
+            text-shadow: 0 2px 10px rgba(255, 255, 255, 0.8);
+            opacity: 0;
+            animation: fadeInTitle 1s 0.5s forwards;
+            z-index: 50;
+        }
+
+        /* Photo cards scattered around - УВЕЛИЧЕНЫ */
+        .photo-card {
+            position: absolute;
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transform: scale(0) rotate(0deg);
+            opacity: 0;
+            cursor: pointer;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                        opacity 0.8s ease,
+                        rotate 0.5s ease;
+            width: 250px;
+            height: 250px;
+            user-select: none;
+            filter: drop-shadow(5px 5px 10px rgba(0,0,0,0.1));
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .photo-card:hover {
+            transform: scale(1.15) rotate(0deg) !important;
+            rotate: 0deg !important;
+            z-index: 100;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        /* Scrolling love messages at bottom */
+        .love-marquee {
+            position: absolute;
+            bottom: 5%;
+            width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            font-family: 'Pacifico', cursive;
+            font-size: 1.5rem;
+            color: #c9184a;
+            text-shadow: 0 2px 5px rgba(255, 255, 255, 0.8);
+            opacity: 0;
+            animation: fadeInTitle 1s 2s forwards;
+            z-index: 50;
+        }
+
+        .love-marquee span {
+            display: inline-block;
+            padding-left: 100%;
+            animation: scroll 20s linear infinite;
+        }
+
+        /* --- WALKING CATS --- */
+        .walking-cat {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .walking-cat svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.1));
+        }
+
+        .cat-walk-1 {
+            bottom: 15%;
+            animation: walkRight 15s linear infinite;
+        }
+
+        .cat-walk-2 {
+            bottom: 35%;
+            animation: walkLeft 18s linear infinite;
+            animation-delay: 3s;
+        }
+
+        .cat-walk-3 {
+            bottom: 55%;
+            animation: walkRight 20s linear infinite;
+            animation-delay: 6s;
+        }
+
+        .cat-walk-4 {
+            bottom: 75%;
+            animation: walkLeft 16s linear infinite;
+            animation-delay: 9s;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes blink {
+            0%, 48%, 52% { transform: scaleY(1); }
+            50% { transform: scaleY(0.1); }
+        }
+
+        @keyframes pulse-btn {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(201, 24, 74, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(201, 24, 74, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(201, 24, 74, 0); }
+        }
+
+        @keyframes fadeOutUp {
+            to {
+                opacity: 0;
+                transform: translateY(-50px);
+                pointer-events: none;
+            }
+        }
+
+        @keyframes fadeInTitle {
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes walkRight {
+            0% { 
+                left: -100px; 
+                transform: scaleX(1);
+            }
+            100% { 
+                left: calc(100% + 100px); 
+                transform: scaleX(1);
+            }
+        }
+
+        @keyframes walkLeft {
+            0% { 
+                right: -100px; 
+                transform: scaleX(-1);
+            }
+            100% { 
+                right: calc(100% + 100px); 
+                transform: scaleX(-1);
+            }
+        }
+
+        /* --- PARTICLE SYSTEM --- */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            animation: particle-float ease-out forwards;
+            z-index: 200;
+        }
+
+        @keyframes particle-float {
+            0% { 
+                transform: translate(-50%, -50%) scale(0) rotate(0deg);
+                opacity: 1;
+            }
+            50% { opacity: 1; }
+            100% { 
+                transform: translate(var(--x), var(--y)) scale(1) rotate(var(--rot));
+                opacity: 0;
+            }
+        }
+
+        /* --- BACKGROUND ELEMENTS --- */
+        .bg-element {
+            position: absolute;
+            pointer-events: none;
+            z-index: 0;
+            animation: riseUp linear infinite;
+        }
+
+        @keyframes riseUp {
+            0% { transform: translateY(110vh) rotate(0deg) scale(0.5); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg) scale(1); opacity: 0; }
+        }
+
+        /* Micro-interaction: giggle on cat click */
+        .cat-container:active {
+            animation: giggle 0.3s;
+        }
+
+        @keyframes giggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-3deg); }
+            75% { transform: rotate(3deg); }
+        }
+
+        @media (max-width: 768px) {
+            .photo-card {
+                width: 180px;
+                height: 180px;
+            }
+            .love-title {
+                font-size: 2rem;
+            }
+            .walking-cat {
+                width: 60px;
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Dynamic Background Layer -->
+    <div id="bg-layer"></div>
+
+    <!-- Walking Cats -->
+    <div class="walking-cat cat-walk-1">
+        <svg viewBox="0 0 100 100">
+            <ellipse cx="50" cy="60" rx="30" ry="20" fill="#fff"/>
+            <circle cx="35" cy="50" r="15" fill="#fff"/>
+            <circle cx="65" cy="50" r="15" fill="#fff"/>
+            <path d="M30 40 L25 30 L35 45 Z" fill="#fff"/>
+            <path d="M70 40 L75 30 L65 45 Z" fill="#fff"/>
+            <circle cx="40" cy="48" r="3" fill="#590d22"/>
+            <circle cx="60" cy="48" r="3" fill="#590d22"/>
+            <ellipse cx="50" cy="55" rx="2" ry="3" fill="#ff8fa3"/>
+            <ellipse cx="25" cy="75" rx="8" ry="5" fill="#fff"/>
+            <ellipse cx="45" cy="75" rx="8" ry="5" fill="#fff"/>
+            <ellipse cx="55" cy="75" rx="8" ry="5" fill="#fff"/>
+            <ellipse cx="75" cy="75" rx="8" ry="5" fill="#fff"/>
+        </svg>
+    </div>
+
+    <div class="walking-cat cat-walk-2">
+        <svg viewBox="0 0 100 100">
+            <ellipse cx="50" cy="60" rx="30" ry="20" fill="#ffe0f0"/>
+            <circle cx="35" cy="50" r="15" fill="#ffe0f0"/>
+            <circle cx="65" cy="50" r="15" fill="#ffe0f0"/>
+            <path d="M30 40 L25 30 L35 45 Z" fill="#ffe0f0"/>
+            <path d="M70 40 L75 30 L65 45 Z" fill="#ffe0f0"/>
+            <circle cx="40" cy="48" r="3" fill="#590d22"/>
+            <circle cx="60" cy="48" r="3" fill="#590d22"/>
+            <ellipse cx="50" cy="55" rx="2" ry="3" fill="#ff8fa3"/>
+            <ellipse cx="25" cy="75" rx="8" ry="5" fill="#ffe0f0"/>
+            <ellipse cx="45" cy="75" rx="8" ry="5" fill="#ffe0f0"/>
+            <ellipse cx="55" cy="75" rx="8" ry="5" fill="#ffe0f0"/>
+            <ellipse cx="75" cy="75" rx="8" ry="5" fill="#ffe0f0"/>
+        </svg>
+    </div>
+
+    <div class="walking-cat cat-walk-3">
+        <svg viewBox="0 0 100 100">
+            <ellipse cx="50" cy="60" rx="30" ry="20" fill="#ffd0e5"/>
+            <circle cx="35" cy="50" r="15" fill="#ffd0e5"/>
+            <circle cx="65" cy="50" r="15" fill="#ffd0e5"/>
+            <path d="M30 40 L25 30 L35 45 Z" fill="#ffd0e5"/>
+            <path d="M70 40 L75 30 L65 45 Z" fill="#ffd0e5"/>
+            <circle cx="40" cy="48" r="3" fill="#590d22"/>
+            <circle cx="60" cy="48" r="3" fill="#590d22"/>
+            <ellipse cx="50" cy="55" rx="2" ry="3" fill="#ff8fa3"/>
+            <ellipse cx="25" cy="75" rx="8" ry="5" fill="#ffd0e5"/>
+            <ellipse cx="45" cy="75" rx="8" ry="5" fill="#ffd0e5"/>
+            <ellipse cx="55" cy="75" rx="8" ry="5" fill="#ffd0e5"/>
+            <ellipse cx="75" cy="75" rx="8" ry="5" fill="#ffd0e5"/>
+        </svg>
+    </div>
+
+    <div class="walking-cat cat-walk-4">
+        <svg viewBox="0 0 100 100">
+            <ellipse cx="50" cy="60" rx="30" ry="20" fill="#fff"/>
+            <circle cx="35" cy="50" r="15" fill="#fff"/>
+            <circle cx="65" cy="50" r="15" fill="#fff"/>
+            <path d="M30 40 L25 30 L35 45 Z" fill="#fff"/>
+            <path d="M70 40 L75 30 L65 45 Z" fill="#fff"/>
+            <circle cx="40" cy="48" r="3" fill="#590d22"/>
+            <circle cx="60" cy="48" r="3" fill="#590d22"/>
+            <ellipse cx="50" cy="55" rx="2" ry="3" fill="#ff8fa3"/>
+            <ellipse cx="25" cy="75" rx="8" ry="5" fill="#fff"/>
+            <ellipse cx="45" cy="75" rx="8" ry="5" fill="#fff"/>
+            <ellipse cx="55" cy="75" rx="8" ry="5" fill="#fff"/>
+            <ellipse cx="75" cy="75" rx="8" ry="5" fill="#fff"/>
+        </svg>
+    </div>
+
+    <div class="container">
+        
+        <!-- INTRO SCREEN -->
+        <div class="scene-intro" id="introScene">
+            <div class="cat-container">
+                <!-- Cute SVG Cat -->
+                <svg viewBox="0 0 200 200" class="cat-svg">
+                    <defs>
+                        <filter id="glow">
+                            <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+                            <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                    </defs>
+                    <!-- Body -->
+                    <circle cx="100" cy="110" r="70" fill="#fff" />
+                    <!-- Ears -->
+                    <path d="M40 60 L60 10 L90 50 Z" fill="#fff" stroke="#ffccd5" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M160 60 L140 10 L110 50 Z" fill="#fff" stroke="#ffccd5" stroke-width="3" stroke-linejoin="round"/>
+                    <!-- Inner 耳 -->
+                    <path d="M50 50 L60 25 L75 50 Z" fill="#ffccd5" />
+                    <path d="M150 50 L140 25 L125 50 Z" fill="#ffccd5" />
+                    
+                    <!-- Head overlapping body slightly -->
+                    <ellipse cx="100" cy="90" rx="60" ry="50" fill="#fff" />
+                    
+                    <!-- Eyes -->
+                    <g class="cat-eye">
+                        <circle cx="80" cy="85" r="6" fill="#590d22" />
+                        <circle cx="82" cy="83" r="2" fill="#fff" />
+                    </g>
+                    <g class="cat-eye">
+                        <circle cx="120" cy="85" r="6" fill="#590d22" />
+                        <circle cx="122" cy="83" r="2" fill="#fff" />
+                    </g>
+                    
+                    <!-- Nose -->
+                    <path d="M95 95 L105 95 L100 102 Z" fill="#ff8fa3" />
+                    
+                    <!-- Mouth -->
+                    <path d="M100 102 Q90 110 85 105" fill="none" stroke="#590d22" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M100 102 Q110 110 115 105" fill="none" stroke="#590d22" stroke-width="2" stroke-linecap="round"/>
+                    
+                    <!-- Cheeks -->
+                    <circle cx="70" cy="98" r="5" fill="#ffccd5" opacity="0.6" />
+                    <circle cx="130" cy="98" r="5" fill="#ffccd5" opacity="0.6" />
+                    
+                    <!-- Paws holding something maybe? -->
+                    <circle cx="70" cy="150" r="15" fill="#fff" stroke="#eee" />
+                    <circle cx="130" cy="150" r="15" fill="#fff" stroke="#eee" />
+                </svg>
+            </div>
+            <h1>Юля, будешь ли ты моей валентинкой сегодня?</h1>
+            <button class="btn-yes" id="yesBtn">ДА ❤️</button>
+        </div>
+
+        <!-- MAIN GALLERY SCREEN -->
+        <div class="scene-gallery" id="galleryScene">
+            <h1 class="love-title" id="loveTitle">Я тебя люблю!</h1>
+            
+            <!-- Scattered photos - РАЗБРОСАНЫ ПО ВСЕМУ ЭКРАНУ -->
+            <div class="photo-card" id="photo1" style="top: 12%; left: 5%; rotate: -8deg;">
+                <img src="photo1.png" alt="Photo 1" onerror="this.onerror=null; this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2ZmZTBlNSIvPjx0ZXh0IHg9IjEwMCIgeT0iMTAwIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjYwIj7wn5OJPC90ZXh0Pjwvc3ZnPg=='">
+            </div>
+            <div class="photo-card" id="photo2" style="top: 18%; right: 8%; rotate: 10deg;">
+                <img src="photo2.png" alt="Photo 2" onerror="this.onerror=null; this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2ZmZTBlNSIvPjx0ZXh0IHg9IjEwMCIgeT0iMTAwIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjYwIj7wn5KSjwvdGV4dD48L3N2Zz4='">
+            </div>
+            <div class="photo-card" id="photo3" style="top: 40%; left: 10%; rotate: -5deg;">
+                <img src="photo3.png" alt="Photo 3" onerror="this.onerror=null; this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2ZmZTBlNSIvPjx0ZXh0IHg9IjEwMCIgeT0iMTAwIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjYwIj7wn5OdPC90ZXh0Pjwvc3ZnPg=='">
+            </div>
+            <div class="photo-card" id="photo4" style="top: 35%; right: 15%; rotate: 12deg;">
+                <img src="photo4.png" alt="Photo 4" onerror="this.onerror=null; this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2ZmZTBlNSIvPjx0ZXh0IHg9IjEwMCIgeT0iMTAwIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjYwIj7wn5GiPC90ZXh0Pjwvc3ZnPg=='">
+            </div>
+            <div class="photo-card" id="photo5" style="top: 62%; left: 25%; rotate: 7deg;">
+                <img src="photo5.png" alt="Photo 5" onerror="this.onerror=null; this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2ZmZTBlNSIvPjx0ZXh0IHg9IjEwMCIgeT0iMTAwIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjYwIj7wn5qDPC90ZXh0Pjwvc3ZnPg=='">
+            </div>
+            <div class="photo-card" id="photo6" style="top: 68%; right: 5%; rotate: -8deg;">
+                <img src="photo6.png" alt="Photo 6" onerror="this.onerror=null; this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2ZmZTBlNSIvPjx0ZXh0IHg9IjEwMCIgeT0iMTAwIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjYwIj7wn5KSPC90ZXh0Pjwvc3ZnPg=='">
+            </div>
+            <div class="photo-card" id="photo7" style="top: 12%; left: 35%; rotate: 4deg;">
+                <img src="photo7.png" alt="Photo 7" onerror="this.onerror=null; this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2ZmZTBlNSIvPjx0ZXh0IHg9IjEwMCIgeT0iMTAwIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjYwIj7wn5KSPC90ZXh0Pjwvc3ZnPg=='">
+            </div>
+            <div class="photo-card" id="photo8" style="top: 62%; left: 60%; rotate: -10deg;">
+                <img src="photo8.png" alt="Photo 8" onerror="this.onerror=null; this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2ZmZTBlNSIvPjx0ZXh0IHg9IjEwMCIgeT0iMTAwIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjYwIj7wn5KSPC90ZXh0Pjwvc3ZnPg=='">
+            </div>
+            <div class="photo-card" id="photo9" style="top: 35%; left: 45%; rotate: 6deg;">
+                <img src="photo9.png" alt="Photo 9" onerror="this.onerror=null; this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2ZmZTBlNSIvPjx0ZXh0IHg9IjEwMCIgeT0iMTAwIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjYwIj7wn5KSPC90ZXh0Pjwvc3ZnPg=='">
+            </div>
+
+            <!-- Marquee of love -->
+            <div class="love-marquee">
+                <span>💖 Ты самая прекрасная 💖 Я тобой очень горжусь 💖 С тобой каждый день праздник 💖</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const btn = document.getElementById('yesBtn');
+        const introScene = document.getElementById('introScene');
+        const galleryScene = document.getElementById('galleryScene');
+        const bgLayer = document.getElementById('bg-layer');
+        const photos = document.querySelectorAll('.photo-card');
+
+        // Particle configuration
+        const particles = ['❤️', '💖', '🌸', '🌹', '💐', '✨', '💫', '🎀', '🦋', '🌟'];
+        
+        function createParticle(x, y) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+            particle.innerText = particles[Math.floor(Math.random() * particles.length)];
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            particle.style.fontSize = (Math.random() * 3 + 1) + 'rem';
+            
+            // Random destination
+            const angle = Math.random() * Math.PI * 2;
+            const distance = Math.random() * 300 + 100; // 100 to 400px
+            const finalX = Math.cos(angle) * distance;
+            const finalY = Math.sin(angle) * distance - 100; // upward bias
+            
+            particle.style.setProperty('--x', `${finalX}px`);
+            particle.style.setProperty('--y', `${finalY}px`);
+            particle.style.setProperty('--rot', `${Math.random() * 720}deg`);
+            
+            document.body.appendChild(particle);
+            setTimeout(() => particle.remove(), 1500);
+        }
+
+        // Explosion effect
+        function explosion(x, y) {
+            for(let i = 0; i < 40; i++) {
+                setTimeout(() => createParticle(x, y), i * 20);
+            }
+        }
+
+        // Background floating elements
+        function createBgElement() {
+            const el = document.createElement('div');
+            el.classList.add('bg-element');
+            el.innerText = ['🌸', '🌹', '🌷', '🌺'][Math.floor(Math.random() * 4)];
+            
+            el.style.left = Math.random() * 100 + 'vw';
+            el.style.animationDuration = (Math.random() * 5 + 8) + 's';
+            el.style.fontSize = (Math.random() * 2.5 + 0.8) + 'rem';
+            el.style.top = '110vh';
+            
+            bgLayer.appendChild(el);
+            setTimeout(() => el.remove(), 15000);
+        }
+
+        // Start mild background effect
+        setInterval(createBgElement, 800);
+
+        btn.addEventListener('click', (e) => {
+            const rect = btn.getBoundingClientRect();
+            
+            // 1. Explosion from button center
+            explosion(rect.left + rect.width/2, rect.top + rect.height/2);
+            
+            // 2. Create a second wave of particles from center screen
+            setTimeout(() => explosion(window.innerWidth/2, window.innerHeight/2), 500);
+
+            // 3. Animate Intro out
+            introScene.style.animation = 'fadeOutUp 1s forwards';
+
+            // 4. Activate gallery
+            setTimeout(() => {
+                galleryScene.classList.add('active');
+                
+                // 5. Animate photos appearing with staggered timing
+                photos.forEach((photo, index) => {
+                    setTimeout(() => {
+                        photo.style.transform = 'scale(1) rotate(var(--initial-rotation))';
+                        photo.style.opacity = '1';
+                        
+                        // Add breathing animation
+                        setTimeout(() => {
+                            photo.style.animation = 'breathe 4s ease-in-out infinite';
+                        }, 1000);
+                        
+                    }, index * 200 + 300);
+                });
+                
+                // 6. Increase background intensity
+                setInterval(createBgElement, 300);
+
+                // 7. Add sparkle trail following mouse
+                let sparkleTimer = 0;
+                document.addEventListener('mousemove', (e) => {
+                    sparkleTimer++;
+                    if (sparkleTimer % 5 === 0) { // Throttle
+                        createParticle(e.clientX, e.clientY);
+                    }
+                });
+                
+            }, 800);
+        });
+        
+        // Initialize photo rotations as CSS variables for smoother transitions
+        photos.forEach(photo => {
+            const rotation = photo.style.rotate || '0deg';
+            photo.style.setProperty('--initial-rotation', rotation);
+        });
+
+    </script>
+</body>
+</html>
